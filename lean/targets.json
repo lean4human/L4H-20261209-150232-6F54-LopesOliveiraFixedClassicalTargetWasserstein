@@ -24,6 +24,30 @@
           "value": "若此估计成立，就能用移位空间上任意概率测度的非不变变分亏量控制它到经典平衡态的距离。"
         }
       },
+      "review": {
+        "boundary_cases": "At d = 2 the potential −log 2 has Hölder constant zero. The metric is zero on the diagonal, zero conditional probability contributes zero and the KS partition rate uses positive block lengths. An all-law pressure maximizer has deficit zero, and the square-root bound at this value is zero for every real c.",
+        "correspondence": {
+          "conclusion": "The frozen Lean proposition repeats the question in affirmative form. For each admissible d and phi it requires the unique classical equilibrium mu and one real c that bounds W1 from every Borel probability to that mu by c times the square root of the all-law pressure deficit.",
+          "correspondence": "The positive coordinate type and half-scaled zero-index metric recover Definition 1. The shift comap and the first-coordinate indicators implement equation (1). The separate invariant maximization and all-probability supremum preserve the two variational domains.",
+          "definitions": "Definition 1 and equation (1) on p. 2 give the full shift, ground metric and entropy conditioned on the entire future. Definition 3 gives the Hölder class. Equation (2) and its following paragraph on p. 3 give the classical invariant equilibrium. Equation (10) on p. 7 gives the all-law pressure. The frozen README supplies the all-coupling definition of W1 invoked on p. 36.",
+          "hypotheses": "The target assumes integer d ≥ 2 and a real Hölder potential on the one-sided shift. The classical variational comparison uses invariant Borel probabilities, and the transport comparison uses every Borel probability.",
+          "reviewer": "site-review-WyPuFaIcOnaMTb4zDhl3PPGHNe59SC2ae-xThkXoD4I",
+          "scope": "The written-result classification covers the precise fixed-classical-equilibrium claim in #30524. Theorem 26 and Example 45 imply its negation. The broader wording on p. 36 leaves other target measures and forms of estimate unspecified.",
+          "source_statement": "The last paragraph of §8, p. 36, asks whether a “similar expression” holds over all Borel comparison probabilities with h_ni and the script pressure. TrureTuring issue #30524 and the frozen README specify the fixed-target reading with the unique classical equilibrium of the same Hölder potential."
+        },
+        "dependencies": "The target imports Mathlib for measures, conditional expectation, the PiNat metric, real functions and EReal. It defines KS entropy using finite measurable partitions. The pinned TrureTuring refutation and the restored FairEquilibrium.lean supply evidence for the subsequent same-target proof submission.",
+        "domains": "The phase space is a compact countable product of a finite discrete alphabet with positive indices. The measurable structure is its Borel product structure. The quantifier over transport laws includes every Borel probability on this space.",
+        "evidence": {
+          "audit_sha256": "7d0a92fbd753a9c4c2c9f90b896b29c207f7fe772abc1ac8dc243e52225f2c76",
+          "owner_pull_request": 1,
+          "proposal_sha256": "b7d11348e6392950a059e3bfbcdb4356135d24406227b7753de185f6b3762ce5"
+        },
+        "nonvacuity": "Finite-alphabet shifts have Dirac and invariant Bernoulli probabilities and admit constant Hölder potentials. The classical equilibrium exists and is unique in the stated Hölder class. For the binary constant potential the fair Bernoulli law is the classical target. The product of any two probabilities is a coupling, and the law of Example 45 is an admissible comparison probability.",
+        "preparer": "site-publication-44be043067c8f033914d9a089ebc217f39815c16",
+        "reviewer": "site-review-WyPuFaIcOnaMTb4zDhl3PPGHNe59SC2ae-xThkXoD4I",
+        "source_sha256": "0ed629f2a91ea89c4744120bcaecf500d124113de78adaf868fc79962c41c05e",
+        "target_digest": "06ab659128fdcf76376b99f0266e40007a6fb309efe0213ad637a18698880020"
+      },
       "source": {
         "authors": [
           "Artur O. Lopes",
@@ -35,7 +59,7 @@
         "revision": "44be043067c8f033914d9a089ebc217f39815c16",
         "sha256": "0ed629f2a91ea89c4744120bcaecf500d124113de78adaf868fc79962c41c05e"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "06ab659128fdcf76376b99f0266e40007a6fb309efe0213ad637a18698880020"
     }
   }
