@@ -9,5 +9,34 @@
   "harness_revision": "3c7feca4c5b3db77c2eb837228d8c3240ce17095",
   "repository": "lean4human/L4H-20261209-150232-6F54-LopesOliveiraFixedClassicalTargetWasserstein",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For each integer $d\\ge 2$ and each real Hölder potential $\\phi$ on the one-sided full shift $\\Omega_d$, fix the unique classical equilibrium probability $\\mu_\\phi$ for $\\phi$. Does there exist a finite real constant $c=c(d,\\phi)$ such that, for every Borel probability $\\nu$ on $\\Omega_d$,\n$$\nW_1(\\nu,\\mu_\\phi)\\le c\\,\\sqrt{P_{\\mathrm{ni}}(\\phi)-h_{\\mathrm{ni}}(\\nu)-\\int_{\\Omega_d}\\phi\\,d\\nu}\\,?\n$$",
+          "title": "The fixed-classical-equilibrium Wasserstein extension of Lopes–Oliveira’s question",
+          "value": "The bound would control the distance from a stationary classical equilibrium using the non-invariant variational deficit of any law on the shift."
+        },
+        "zh": {
+          "statement": "对每个整数 $d\\ge 2$ 及单边全移位空间 $\\Omega_d$ 上的每个实值 Hölder 势函数 $\\phi$，固定 $\\phi$ 的唯一经典平衡概率测度 $\\mu_\\phi$。是否存在有限实常数 $c=c(d,\\phi)$，使得对 $\\Omega_d$ 上的每个 Borel 概率测度 $\\nu$ 都有\n$$\nW_1(\\nu,\\mu_\\phi)\\le c\\,\\sqrt{P_{\\mathrm{ni}}(\\phi)-h_{\\mathrm{ni}}(\\nu)-\\int_{\\Omega_d}\\phi\\,d\\nu}\\,?\n$$",
+          "title": "Lopes–Oliveira 问题的 Wasserstein 推广：固定经典平衡态",
+          "value": "若此估计成立，就能用移位空间上任意概率测度的非不变变分亏量控制它到经典平衡态的距离。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Artur O. Lopes",
+          "Elismar R. Oliveira"
+        ],
+        "locator": "arXiv:2611.13904v1, §8, p. 36, last paragraph before References, beginning “In (2) in [39]”. The precise fixed-classical-target statement is registered in TrureTuring issue #30524.",
+        "path": "README.md",
+        "prior_credit": "TrureTuring records a Lean refutation under issue #30524. At $d=2$ with $\\phi=-\\log 2$, the unique classical target is the fair Bernoulli law. A comparison probability has zero non-invariant pressure deficit and $W_1$ distance at least $1/8$ from that target. The fixed declaration is D5.S3.Entropy.LopesOliveiraWassersteinRefutation.result.",
+        "revision": "db1f9f198aaf0db3339f1800ca773aa089842610",
+        "sha256": "651c555810345a705da0f6b3da13a2be36d338c4a0c0daba6529b6eeba704b1f"
+      },
+      "state": "preparing",
+      "target_digest": "06ab659128fdcf76376b99f0266e40007a6fb309efe0213ad637a18698880020"
+    }
+  }
 }
