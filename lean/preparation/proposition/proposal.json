@@ -1,0 +1,118 @@
+{
+  "clauses": [
+    {
+      "excerpt": "The space is $\\Omega_d=\\{1,\\ldots,d\\}^{\\{1,2,\\ldots\\}}$ with the shift $(\\sigma x)_i=x_{i+1}$ and Borel $\\sigma$-algebra $\\mathcal F_d$.",
+      "id": "shift-and-borel-space",
+      "lean_fragment": "abbrev LopesOliveiraTransport.Symbol (d : ℕ) := {j : ℕ // j ∈ Finset.Icc 1 d}\nabbrev LopesOliveiraTransport.Omega (d : ℕ) := ℕ+ → LopesOliveiraTransport.Symbol d\n\ndef LopesOliveiraTransport.shift {d : ℕ} (x : LopesOliveiraTransport.Omega d) :\n    LopesOliveiraTransport.Omega d :=\n  fun i => x ⟨i.val + 1, by omega⟩",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Its metric is $r(x,x)=0$ and $r(x,y)=2^{-\\min\\{i\\ge1:x_i\\ne y_i\\}}$ for $x\\ne y$.",
+      "id": "ground-metric",
+      "lean_fragment": "private def LopesOliveiraTransport.indexEquiv (d : ℕ) :\n    (ℕ → LopesOliveiraTransport.Symbol d) ≃ₜ LopesOliveiraTransport.Omega d where\n  toEquiv := Equiv.arrowCongr Equiv.pnatEquivNat.symm (Equiv.refl _)\n  continuous_toFun := continuous_pi fun i => continuous_apply (Equiv.pnatEquivNat i)\n  continuous_invFun := continuous_pi fun n => continuous_apply (Nat.succPNat n)\n\n/-- Definition 1 gives distance 2⁻ᵏ at the first differing positive index k. -/\nnoncomputable def LopesOliveiraTransport.distance {d : ℕ}\n    (x y : LopesOliveiraTransport.Omega d) : ℝ :=\n  letI : MetricSpace (ℕ → LopesOliveiraTransport.Symbol d) :=\n    PiNat.metricSpace (E := fun _ => LopesOliveiraTransport.Symbol d)\n  dist ((LopesOliveiraTransport.indexEquiv d).symm x)\n    ((LopesOliveiraTransport.indexEquiv d).symm y) / 2",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For each integer $d\\ge 2$ and each real Hölder potential $\\phi$ on the one-sided full shift $\\Omega_d$",
+      "id": "holder-potential",
+      "lean_fragment": "def LopesOliveiraTransport.IsHolder {d : ℕ} (phi : LopesOliveiraTransport.Omega d → ℝ) : Prop :=\n  ∃ alpha : ℝ, 0 < alpha ∧ ∃ H : ℝ, 0 ≤ H ∧\n    ∀ x y, |phi x - phi y| ≤ H * (LopesOliveiraTransport.distance x y) ^ alpha",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The law $\\mu_\\phi$ uniquely maximizes $\\int\\phi\\,d\\rho+h_{\\mathrm{KS}}(\\rho)$ over $\\rho\\in\\mathcal M_\\sigma$, where $h_{\\mathrm{KS}}$ is the Kolmogorov–Sinai entropy of the shift.",
+      "id": "classical-equilibrium",
+      "lean_fragment": "/-- A finite measurable partition with null overlaps. -/\ndef LopesOliveiraTransport.IsPartition {α : Type} [MeasurableSpace α]\n    (mu : Measure α) {n : ℕ} (cells : Fin n → Set α) : Prop :=\n  (∀ i, MeasurableSet (cells i)) ∧ Pairwise (AEDisjoint mu on cells) ∧\n    ⋃ i, cells i = Set.univ\n\n/-- The infimum of normalized entropies of the positive-length iterated joins. -/\nnoncomputable def LopesOliveiraTransport.partitionEntropyRate {α : Type} [MeasurableSpace α]\n    (mu : Measure α) (T : α → α) {n : ℕ} (cells : Fin n → Set α) : ℝ :=\n  sInf ((fun k : ℕ =>\n    (∑ f : Fin k → Fin n,\n      Real.negMulLog (mu (⋂ i : Fin k, (T^[(i : ℕ)]) ⁻¹' cells (f i))).toReal) / k) ''\n    Set.Ici 1)\n\n/-- Kolmogorov–Sinai entropy is the supremum over finite measurable partitions. -/\nnoncomputable def LopesOliveiraTransport.ksEntropy {α : Type} [MeasurableSpace α]\n    (mu : Measure α) (T : α → α) : EReal :=\n  ⨆ n : ℕ, ⨆ cells : Fin n → Set α,\n    ⨆ _ : LopesOliveiraTransport.IsPartition mu cells,\n      (LopesOliveiraTransport.partitionEntropyRate mu T cells : EReal)\n\n/-- Classical equilibrium maximizes the potential integral plus KS entropy among invariant laws. -/\ndef LopesOliveiraTransport.IsClassicalEquilibrium {d : ℕ}\n    (phi : LopesOliveiraTransport.Omega d → ℝ)\n    (mu : Measure (LopesOliveiraTransport.Omega d)) : Prop :=\n  ∃ hm : IsProbabilityMeasure mu, letI := hm\n    ∃ _ : MeasurePreserving LopesOliveiraTransport.shift mu mu,\n      ∀ rho : Measure (LopesOliveiraTransport.Omega d),\n        ∀ hr : IsProbabilityMeasure rho, letI := hr\n          ∀ _ : MeasurePreserving LopesOliveiraTransport.shift rho rho,\n            ((∫ x, phi x ∂rho : ℝ) : EReal) +\n                LopesOliveiraTransport.ksEntropy rho LopesOliveiraTransport.shift ≤\n              ((∫ x, phi x ∂mu : ℝ) : EReal) +\n                LopesOliveiraTransport.ksEntropy mu LopesOliveiraTransport.shift",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "With $I_j=\\mathbf 1_{\\{x_1=j\\}}$ and $p_j^\\rho=\\mathbb E_\\rho[I_j\\mid \\sigma^{-1}\\mathcal F_d]$, set\n$$\nh_{\\mathrm{ni}}(\\rho)=-\\int_{\\Omega_d}\\sum_{j=1}^d p_j^\\rho(x)\\log p_j^\\rho(x)\\,d\\rho(x),",
+      "id": "non-invariant-entropy",
+      "lean_fragment": "def LopesOliveiraTransport.tailSigma {d : ℕ} :\n    MeasurableSpace (LopesOliveiraTransport.Omega d) :=\n  (inferInstance : MeasurableSpace (LopesOliveiraTransport.Omega d)).comap\n    LopesOliveiraTransport.shift\n\nnoncomputable def LopesOliveiraTransport.firstIndicator {d : ℕ} (j : LopesOliveiraTransport.Symbol d)\n    (x : LopesOliveiraTransport.Omega d) : ℝ :=\n  if x 1 = j then 1 else 0\n\n/-- Equation (1), the conditional entropy of the first coordinate given the entire future. -/\nnoncomputable def LopesOliveiraTransport.niEntropy {d : ℕ}\n    (rho : Measure (LopesOliveiraTransport.Omega d)) : ℝ :=\n  ∫ x, ∑ j : LopesOliveiraTransport.Symbol d,\n    Real.negMulLog ((rho[LopesOliveiraTransport.firstIndicator j |\n      LopesOliveiraTransport.tailSigma]) x) ∂rho",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "P_{\\mathrm{ni}}(\\phi)=\\sup_{\\rho\\in\\mathcal M}\\left(\\int_{\\Omega_d}\\phi\\,d\\rho+h_{\\mathrm{ni}}(\\rho)\\right).",
+      "id": "non-invariant-pressure",
+      "lean_fragment": "noncomputable def LopesOliveiraTransport.niPressure {d : ℕ}\n    (phi : LopesOliveiraTransport.Omega d → ℝ) : ℝ :=\n  sSup {v | ∃ rho : Measure (LopesOliveiraTransport.Omega d),\n    IsProbabilityMeasure rho ∧ v = (∫ x, phi x ∂rho) + LopesOliveiraTransport.niEntropy rho}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$\\nu,\\mu\\in\\mathcal M$, $W_1(\\nu,\\mu)=\\inf_{\\pi\\in\\Pi(\\nu,\\mu)}\\int_{\\Omega_d\\times\\Omega_d}r(x,y)\\,d\\pi(x,y)$, where $\\Pi(\\nu,\\mu)$ is the set of all Borel probability couplings with marginals $\\nu$ and $\\mu$.",
+      "id": "wasserstein-distance",
+      "lean_fragment": "def LopesOliveiraTransport.couplings {d : ℕ}\n    (nu mu : Measure (LopesOliveiraTransport.Omega d)) :\n    Set (Measure (LopesOliveiraTransport.Omega d × LopesOliveiraTransport.Omega d)) :=\n  {pi | IsProbabilityMeasure pi ∧ Measure.map Prod.fst pi = nu ∧\n    Measure.map Prod.snd pi = mu}\n\nnoncomputable def LopesOliveiraTransport.wassersteinOne {d : ℕ}\n    (nu mu : Measure (LopesOliveiraTransport.Omega d)) : ℝ :=\n  sInf {v | ∃ pi ∈ LopesOliveiraTransport.couplings nu mu,\n    v = ∫ p, LopesOliveiraTransport.distance p.1 p.2 ∂pi}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For each integer $d\\ge 2$ and each real Hölder potential $\\phi$ on the one-sided full shift $\\Omega_d$, fix the unique classical equilibrium probability $\\mu_\\phi$ for $\\phi$. Does there exist a finite real constant $c=c(d,\\phi)$ such that, for every Borel probability $\\nu$ on $\\Omega_d$,\n$$\nW_1(\\nu,\\mu_\\phi)\\le c\\,\\sqrt{P_{\\mathrm{ni}}(\\phi)-h_{\\mathrm{ni}}(\\nu)-\\int_{\\Omega_d}\\phi\\,d\\nu}\\,?\n$$",
+      "id": "uniform-bound",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ d : ℤ, 2 ≤ d → ∀ phi : LopesOliveiraTransport.Omega d.toNat → ℝ,\n    LopesOliveiraTransport.IsHolder phi →\n    ∃ mu : Measure (LopesOliveiraTransport.Omega d.toNat),\n      (LopesOliveiraTransport.IsClassicalEquilibrium phi mu ∧\n        ∀ rho, LopesOliveiraTransport.IsClassicalEquilibrium phi rho → rho = mu) ∧\n      ∃ c : ℝ, ∀ nu : Measure (LopesOliveiraTransport.Omega d.toNat),\n        IsProbabilityMeasure nu →\n        LopesOliveiraTransport.wassersteinOne nu mu ≤\n          c * Real.sqrt (LopesOliveiraTransport.niPressure phi -\n            LopesOliveiraTransport.niEntropy nu - ∫ x, phi x ∂nu)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "written-result",
+  "producer_operation": "site-publication-44be043067c8f033914d9a089ebc217f39815c16",
+  "reading": {
+    "en": {
+      "contribution": "The frozen proposition specifies a single real constant for each alphabet size and Hölder potential. It fixes the unique classical equilibrium for that potential and compares it with every Borel probability using the full-future entropy, equation (10) and the infimum over all Borel couplings. At the binary constant potential the two-atom law of Example 45 has zero deficit and positive distance to the target, so the proposition is false.",
+      "credit": "Artur O. Lopes and Elismar R. Oliveira raise the broader question in arXiv:2611.13904v1, §8, p. 36, after attributing the invariant estimate to M. Maxmud, [39, Eq. (2)]. Their Theorem 26 (p. 23) gives zero pressure for the normalized binary Jacobian J = 1/2, and Example 45 (p. 31) computes the entropy of the law that attains that pressure. The fixed-target consequence is registered as a written result. TrureTuring issue #30524 specifies the fixed classical target and LopesOliveiraWassersteinRefutation.result at 0bfd2147cbda680ea2e9b4872abf86ad8ca7d1e5 formalizes its refutation.",
+      "motivation": "The last paragraph of §8 asks for a similar transport estimate for all Borel probabilities using the non-invariant entropy and pressure. With the classical equilibrium fixed as in TrureTuring issue #30524, the estimate would force every law attaining the unrestricted pressure to equal that invariant equilibrium.",
+      "statement": "For each integer $d\\ge 2$ and each real Hölder potential $\\phi$ on the one-sided full shift $\\Omega_d$, fix the unique classical equilibrium probability $\\mu_\\phi$ for $\\phi$. Does there exist a finite real constant $c=c(d,\\phi)$ such that, for every Borel probability $\\nu$ on $\\Omega_d$,\n$$\nW_1(\\nu,\\mu_\\phi)\\le c\\,\\sqrt{P_{\\mathrm{ni}}(\\phi)-h_{\\mathrm{ni}}(\\nu)-\\int_{\\Omega_d}\\phi\\,d\\nu}\\,?\n$$",
+      "title": "The fixed-classical-equilibrium Wasserstein extension of Lopes–Oliveira’s question"
+    },
+    "zh": {
+      "contribution": "冻结命题对每个字母表大小和 Hölder 势函数固定同一势的唯一经典平衡态，要求一个实常数对全体 Borel 比较律成立。亏量使用整个未来的条件熵和式 (10) 的压力，输运距离对所有 Borel 耦合取下确界。二元常势下，例 45 的等权两点律亏量为零，到目标的输运距离为正，从而否证全称命题。",
+      "credit": "Lopes 与 Oliveira 在 arXiv:2611.13904v1 第 36 页末段提出较宽的类比问题，并将经典估计归于文献 [39] 的 M. Maxmud（式 (2)）。他们的定理 26（第 23 页）给出二元归一化 Jacobian J = 1/2 对应的零压力，例 45（第 31 页）算出达到该压力的两点律的熵。这两项书面结果蕴含固定目标版本的否证。TrureTuring 议题 #30524 固定了目标，提交 0bfd2147cbda680ea2e9b4872abf86ad8ca7d1e5 的 LopesOliveiraWassersteinRefutation.result 给出形式化否证。",
+      "motivation": "论文第 8 节末段询问将比较律扩大到全部 Borel 概率并代入非不变熵和压力时，能否得到类似的输运估计。按 TrureTuring 议题 #30524 固定经典平衡态后，该估计要求任何达到非不变压力的概率律都等于这个移位不变的平衡态。",
+      "statement": "对每个整数 $d\\ge 2$ 及单边全移位空间 $\\Omega_d$ 上的每个实值 Hölder 势函数 $\\phi$，固定 $\\phi$ 的唯一经典平衡概率测度 $\\mu_\\phi$。是否存在有限实常数 $c=c(d,\\phi)$，使得对 $\\Omega_d$ 上的每个 Borel 概率测度 $\\nu$ 都有\n$$\nW_1(\\nu,\\mu_\\phi)\\le c\\,\\sqrt{P_{\\mathrm{ni}}(\\phi)-h_{\\mathrm{ni}}(\\nu)-\\int_{\\Omega_d}\\phi\\,d\\nu}\\,?\n$$",
+      "title": "Lopes–Oliveira 问题的 Wasserstein 推广：固定经典平衡态"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-150232-6F54-LopesOliveiraFixedClassicalTargetWasserstein",
+  "review_scope": {
+    "boundary_cases": "At d = 2 the potential −log 2 has Hölder constant zero. The metric is zero on the diagonal, zero conditional probability contributes zero and the KS partition rate uses positive block lengths. An all-law pressure maximizer has deficit zero, and the square-root bound at this value is zero for every real c.",
+    "correspondence": {
+      "conclusion": "The frozen Lean proposition repeats the question in affirmative form. For each admissible d and phi it requires the unique classical equilibrium mu and one real c that bounds W1 from every Borel probability to that mu by c times the square root of the all-law pressure deficit.",
+      "correspondence": "The positive coordinate type and half-scaled zero-index metric recover Definition 1. The shift comap and the first-coordinate indicators implement equation (1). The separate invariant maximization and all-probability supremum preserve the two variational domains.",
+      "definitions": "Definition 1 and equation (1) on p. 2 give the full shift, ground metric and entropy conditioned on the entire future. Definition 3 gives the Hölder class. Equation (2) and its following paragraph on p. 3 give the classical invariant equilibrium. Equation (10) on p. 7 gives the all-law pressure. The frozen README supplies the all-coupling definition of W1 invoked on p. 36.",
+      "hypotheses": "The target assumes integer d ≥ 2 and a real Hölder potential on the one-sided shift. The classical variational comparison uses invariant Borel probabilities, and the transport comparison uses every Borel probability.",
+      "reviewer": "site-review-WyPuFaIcOnaMTb4zDhl3PPGHNe59SC2ae-xThkXoD4I",
+      "scope": "The written-result classification covers the precise fixed-classical-equilibrium claim in #30524. Theorem 26 and Example 45 imply its negation. The broader wording on p. 36 leaves other target measures and forms of estimate unspecified.",
+      "source_statement": "The last paragraph of §8, p. 36, asks whether a “similar expression” holds over all Borel comparison probabilities with h_ni and the script pressure. TrureTuring issue #30524 and the frozen README specify the fixed-target reading with the unique classical equilibrium of the same Hölder potential."
+    },
+    "dependencies": "The target imports Mathlib for measures, conditional expectation, the PiNat metric, real functions and EReal. It defines KS entropy using finite measurable partitions. The pinned TrureTuring refutation and the restored FairEquilibrium.lean supply evidence for the subsequent same-target proof submission.",
+    "domains": "The phase space is a compact countable product of a finite discrete alphabet with positive indices. The measurable structure is its Borel product structure. The quantifier over transport laws includes every Borel probability on this space.",
+    "nonvacuity": "Finite-alphabet shifts have Dirac and invariant Bernoulli probabilities and admit constant Hölder potentials. The classical equilibrium exists and is unique in the stated Hölder class. For the binary constant potential the fair Bernoulli law is the classical target. The product of any two probabilities is a coupling, and the law of Example 45 is an admissible comparison probability.",
+    "preparer": "site-publication-44be043067c8f033914d9a089ebc217f39815c16",
+    "reviewer": "site-review-WyPuFaIcOnaMTb4zDhl3PPGHNe59SC2ae-xThkXoD4I",
+    "source_sha256": "0ed629f2a91ea89c4744120bcaecf500d124113de78adaf868fc79962c41c05e",
+    "target_digest": "06ab659128fdcf76376b99f0266e40007a6fb309efe0213ad637a18698880020"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Artur O. Lopes",
+      "Elismar R. Oliveira"
+    ],
+    "locator": "arXiv:2611.13904v1, Theorem 26 (p. 23) and Example 45 (p. 31) imply the disproof for the fixed classical equilibrium. The broader question is in §8, final paragraph (p. 36). TrureTuring issue #30524 records the fixed-target formulation.",
+    "path": "README.md",
+    "prior_credit": "Artur O. Lopes and Elismar R. Oliveira, arXiv:2611.13904v1 (10 November 2026), Theorem 26 and Example 45, supply the pressure and entropy identities for the same binary law. Its deficit is zero and it is non-invariant, so it has positive Wasserstein distance from the classical equilibrium. TrureTuring issue #30524 records the precise formulation. The Lean refutation of that formulation is D5.S3.Entropy.LopesOliveiraWassersteinRefutation.result at revision 0bfd2147cbda680ea2e9b4872abf86ad8ca7d1e5.",
+    "revision": "44be043067c8f033914d9a089ebc217f39815c16",
+    "sha256": "0ed629f2a91ea89c4744120bcaecf500d124113de78adaf868fc79962c41c05e"
+  },
+  "source_digest": "0ed629f2a91ea89c4744120bcaecf500d124113de78adaf868fc79962c41c05e",
+  "sources": {
+    "README.md": {
+      "sha256": "0ed629f2a91ea89c4744120bcaecf500d124113de78adaf868fc79962c41c05e"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen MeasureTheory Function\n\nabbrev LopesOliveiraTransport.Symbol (d : ℕ) := {j : ℕ // j ∈ Finset.Icc 1 d}\nabbrev LopesOliveiraTransport.Omega (d : ℕ) := ℕ+ → LopesOliveiraTransport.Symbol d\n\ndef LopesOliveiraTransport.shift {d : ℕ} (x : LopesOliveiraTransport.Omega d) :\n    LopesOliveiraTransport.Omega d :=\n  fun i => x ⟨i.val + 1, by omega⟩\n\n/-- The pullback of the Borel σ-algebra by the shift contains the entire future. -/\ndef LopesOliveiraTransport.tailSigma {d : ℕ} :\n    MeasurableSpace (LopesOliveiraTransport.Omega d) :=\n  (inferInstance : MeasurableSpace (LopesOliveiraTransport.Omega d)).comap\n    LopesOliveiraTransport.shift\n\nnoncomputable def LopesOliveiraTransport.firstIndicator {d : ℕ} (j : LopesOliveiraTransport.Symbol d)\n    (x : LopesOliveiraTransport.Omega d) : ℝ :=\n  if x 1 = j then 1 else 0\n\n/-- Equation (1), the conditional entropy of the first coordinate given the entire future. -/\nnoncomputable def LopesOliveiraTransport.niEntropy {d : ℕ}\n    (rho : Measure (LopesOliveiraTransport.Omega d)) : ℝ :=\n  ∫ x, ∑ j : LopesOliveiraTransport.Symbol d,\n    Real.negMulLog ((rho[LopesOliveiraTransport.firstIndicator j |\n      LopesOliveiraTransport.tailSigma]) x) ∂rho\n\n/-- Equation (10), with the supremum over all Borel probabilities. -/\nnoncomputable def LopesOliveiraTransport.niPressure {d : ℕ}\n    (phi : LopesOliveiraTransport.Omega d → ℝ) : ℝ :=\n  sSup {v | ∃ rho : Measure (LopesOliveiraTransport.Omega d),\n    IsProbabilityMeasure rho ∧ v = (∫ x, phi x ∂rho) + LopesOliveiraTransport.niEntropy rho}\n\nprivate def LopesOliveiraTransport.indexEquiv (d : ℕ) :\n    (ℕ → LopesOliveiraTransport.Symbol d) ≃ₜ LopesOliveiraTransport.Omega d where\n  toEquiv := Equiv.arrowCongr Equiv.pnatEquivNat.symm (Equiv.refl _)\n  continuous_toFun := continuous_pi fun i => continuous_apply (Equiv.pnatEquivNat i)\n  continuous_invFun := continuous_pi fun n => continuous_apply (Nat.succPNat n)\n\n/-- Definition 1 gives distance 2⁻ᵏ at the first differing positive index k. -/\nnoncomputable def LopesOliveiraTransport.distance {d : ℕ}\n    (x y : LopesOliveiraTransport.Omega d) : ℝ :=\n  letI : MetricSpace (ℕ → LopesOliveiraTransport.Symbol d) :=\n    PiNat.metricSpace (E := fun _ => LopesOliveiraTransport.Symbol d)\n  dist ((LopesOliveiraTransport.indexEquiv d).symm x)\n    ((LopesOliveiraTransport.indexEquiv d).symm y) / 2\n\ndef LopesOliveiraTransport.couplings {d : ℕ}\n    (nu mu : Measure (LopesOliveiraTransport.Omega d)) :\n    Set (Measure (LopesOliveiraTransport.Omega d × LopesOliveiraTransport.Omega d)) :=\n  {pi | IsProbabilityMeasure pi ∧ Measure.map Prod.fst pi = nu ∧\n    Measure.map Prod.snd pi = mu}\n\nnoncomputable def LopesOliveiraTransport.wassersteinOne {d : ℕ}\n    (nu mu : Measure (LopesOliveiraTransport.Omega d)) : ℝ :=\n  sInf {v | ∃ pi ∈ LopesOliveiraTransport.couplings nu mu,\n    v = ∫ p, LopesOliveiraTransport.distance p.1 p.2 ∂pi}\n\ndef LopesOliveiraTransport.IsHolder {d : ℕ} (phi : LopesOliveiraTransport.Omega d → ℝ) : Prop :=\n  ∃ alpha : ℝ, 0 < alpha ∧ ∃ H : ℝ, 0 ≤ H ∧\n    ∀ x y, |phi x - phi y| ≤ H * (LopesOliveiraTransport.distance x y) ^ alpha\n\n/-- A finite measurable partition with null overlaps. -/\ndef LopesOliveiraTransport.IsPartition {α : Type} [MeasurableSpace α]\n    (mu : Measure α) {n : ℕ} (cells : Fin n → Set α) : Prop :=\n  (∀ i, MeasurableSet (cells i)) ∧ Pairwise (AEDisjoint mu on cells) ∧\n    ⋃ i, cells i = Set.univ\n\n/-- The infimum of normalized entropies of the positive-length iterated joins. -/\nnoncomputable def LopesOliveiraTransport.partitionEntropyRate {α : Type} [MeasurableSpace α]\n    (mu : Measure α) (T : α → α) {n : ℕ} (cells : Fin n → Set α) : ℝ :=\n  sInf ((fun k : ℕ =>\n    (∑ f : Fin k → Fin n,\n      Real.negMulLog (mu (⋂ i : Fin k, (T^[(i : ℕ)]) ⁻¹' cells (f i))).toReal) / k) ''\n    Set.Ici 1)\n\n/-- Kolmogorov–Sinai entropy is the supremum over finite measurable partitions. -/\nnoncomputable def LopesOliveiraTransport.ksEntropy {α : Type} [MeasurableSpace α]\n    (mu : Measure α) (T : α → α) : EReal :=\n  ⨆ n : ℕ, ⨆ cells : Fin n → Set α,\n    ⨆ _ : LopesOliveiraTransport.IsPartition mu cells,\n      (LopesOliveiraTransport.partitionEntropyRate mu T cells : EReal)\n\n/-- Classical equilibrium maximizes the potential integral plus KS entropy among invariant laws. -/\ndef LopesOliveiraTransport.IsClassicalEquilibrium {d : ℕ}\n    (phi : LopesOliveiraTransport.Omega d → ℝ)\n    (mu : Measure (LopesOliveiraTransport.Omega d)) : Prop :=\n  ∃ hm : IsProbabilityMeasure mu, letI := hm\n    ∃ _ : MeasurePreserving LopesOliveiraTransport.shift mu mu,\n      ∀ rho : Measure (LopesOliveiraTransport.Omega d),\n        ∀ hr : IsProbabilityMeasure rho, letI := hr\n          ∀ _ : MeasurePreserving LopesOliveiraTransport.shift rho rho,\n            ((∫ x, phi x ∂rho : ℝ) : EReal) +\n                LopesOliveiraTransport.ksEntropy rho LopesOliveiraTransport.shift ≤\n              ((∫ x, phi x ∂mu : ℝ) : EReal) +\n                LopesOliveiraTransport.ksEntropy mu LopesOliveiraTransport.shift\n\n/-- The fixed classical equilibrium interpretation of the last question in §8. -/\ndef wishpool_target_prop : Prop :=\n  ∀ d : ℤ, 2 ≤ d → ∀ phi : LopesOliveiraTransport.Omega d.toNat → ℝ,\n    LopesOliveiraTransport.IsHolder phi →\n    ∃ mu : Measure (LopesOliveiraTransport.Omega d.toNat),\n      (LopesOliveiraTransport.IsClassicalEquilibrium phi mu ∧\n        ∀ rho, LopesOliveiraTransport.IsClassicalEquilibrium phi rho → rho = mu) ∧\n      ∃ c : ℝ, ∀ nu : Measure (LopesOliveiraTransport.Omega d.toNat),\n        IsProbabilityMeasure nu →\n        LopesOliveiraTransport.wassersteinOne nu mu ≤\n          c * Real.sqrt (LopesOliveiraTransport.niPressure phi -\n            LopesOliveiraTransport.niEntropy nu - ∫ x, phi x ∂nu)\n",
+    "state": "preparing",
+    "target_digest": "06ab659128fdcf76376b99f0266e40007a6fb309efe0213ad637a18698880020"
+  },
+  "target_id": "proposition"
+}

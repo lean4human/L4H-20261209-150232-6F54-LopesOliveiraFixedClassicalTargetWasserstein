@@ -1,0 +1,109 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "For d = 2 the first coordinate and the entire forward tail are defined. The condition 2 ≤ d ensures that d.toNat retains the original alphabet size.",
+      "clause": "shift-and-borel-space",
+      "conclusion": "The target represents the one-sided full shift by all functions on the positive naturals, with the shift moving every coordinate one position forward.",
+      "definitions": "Symbol is the subtype of the closed interval from 1 to d. Omega is the full product over positive natural indices, and shift reads the coordinate one later.",
+      "dependencies": "Finset.Icc supplies the alphabet, the product instances supply the Borel measurable space, and the positive natural type implements the one-based coordinates.",
+      "hypotheses": "The domain uses the finite discrete alphabet with the product Borel structure. The target imposes the paper’s d ≥ 2 condition before it quantifies potentials and measures.",
+      "nonvacuity": "For d = 2 the constant sequences with symbols 1 and 2 are distinct elements, so both the phase space and its Borel probabilities are inhabited.",
+      "quantifiers": "The first binder of the proposition is an integer d with 2 ≤ d. The alphabet indexed by d.toNat has exactly d elements on that domain.",
+      "scope_and_credit": "Definition 1 on page 2 gives the full shift, shift map and Borel structure for the general finite alphabet used in the fixed-target extension.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For equal sequences the distance vanishes. A disagreement at positive index 1 gives distance one half, establishing the diameter bound.",
+      "clause": "ground-metric",
+      "conclusion": "The Lean function distance gives the metric of Definition 1 with the positive-index normalization used in the frozen statement.",
+      "definitions": "indexEquiv sends positive index k to zero-based index k − 1. Dividing PiNat distance by two yields the value 2 to the power −k at the first disagreement.",
+      "dependencies": "Equiv.pnatEquivNat and PiNat.metricSpace provide the reindexing and the first-disagreement metric. The local metric instance applies to the zero-based product.",
+      "hypotheses": "The finite alphabet has the discrete topology. Reindexing is continuous in both directions for the product topology, as encoded by indexEquiv.",
+      "nonvacuity": "For d ≥ 2 there are pairs of sequences that disagree at the first coordinate and pairs that first disagree at any prescribed later coordinate.",
+      "quantifiers": "The distance is defined for every pair of sequences in the same full shift and is the common distance in the Hölder bound and the coupling cost.",
+      "scope_and_credit": "Definition 1 on p. 2 specifies one-based first disagreement and the scale 2 to the power −k. The frozen target uses that same distance in both Hölder regularity and the transport cost.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "On the diagonal a positive power of zero is zero. For a constant potential the choice H = 0 is allowed and gives the required bound everywhere.",
+      "clause": "holder-potential",
+      "conclusion": "The same real Hölder potential supplies the classical optimization, the all-law pressure, and the potential integral subtracted in the deficit.",
+      "definitions": "IsHolder is the global bound on the absolute difference of potential values by H times the positive real power of the same ground distance used for transport.",
+      "dependencies": "The definition depends on the reindexed metric, real absolute value and real exponentiation. Real Hölder continuity supplies the measurable bounded integrand.",
+      "hypotheses": "The hypotheses require alpha > 0 and H ≥ 0. The phase space is compact, and this bound gives continuity and boundedness for the potential.",
+      "nonvacuity": "The constant potential −log 2 on the binary shift satisfies the Hölder condition with exponent 1 and H = 0, as used by the fixed upstream declaration.",
+      "quantifiers": "For each admissible d, the proposition ranges over every real function phi and assumes that some exponent and some Hölder constant work for all pairs of sequences.",
+      "scope_and_credit": "Definition 3 on page 2 introduces the real Hölder class H. The use of phi in both optimizations is fixed in the formulation recorded under issue #30524.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The block infimum begins at length one. Null overlaps preserve the entropy of a finite partition modulo the measure, and zero-mass cells contribute zero.",
+      "clause": "classical-equilibrium",
+      "conclusion": "The comparison inequality maximizes the classical objective over invariant laws and the outer uniqueness conjunct fixes that maximizing law as the second marginal in the Wasserstein bound.",
+      "definitions": "IsClassicalEquilibrium requires a probability mu preserved by shift and compares integral plus KS entropy against all invariant probabilities. The partition rate is the infimum of block entropy divided by positive block length, and ksEntropy is its supremum over finite measurable partitions.",
+      "dependencies": "MeasurePreserving supplies invariance. Iterated joins use inverse images under shift iterates, and the entropy definition sums Real.negMulLog of the cylinder probabilities before taking the normalized infimum and partition supremum.",
+      "hypotheses": "The probability and shift-invariance requirements apply both to mu and to the competitors in the classical variational principle. Invariance gives the subadditivity of iterated partition entropies needed for the rate formula.",
+      "nonvacuity": "Equation (2) and its following paragraph give existence and uniqueness for Hölder potentials. At d = 2 and phi = −log 2 the fixed upstream theorem identifies the fair Bernoulli law as this equilibrium.",
+      "quantifiers": "For each d and Hölder phi there exists a classical equilibrium mu, and every classical equilibrium rho for that same phi equals mu. The choice of mu precedes c and nu.",
+      "scope_and_credit": "Classical variational pressure and uniqueness come from equation (2) and its following paragraph on p. 3. TrureTuring issue #30524 keeps the same potential and fixes its classical maximizing probability as the transport target.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Real.negMulLog implements the zero contribution at conditional probability zero. Probabilities with deterministic futures and probabilities supported on finitely many sequences remain in the domain.",
+      "clause": "non-invariant-entropy",
+      "conclusion": "The integral of the finite sum of Real.negMulLog of the conditional probabilities is the non-invariant entropy of equation (1). The definition applies to stationary and nonstationary laws.",
+      "definitions": "firstIndicator tests x at coordinate 1. tailSigma is the comap of the product Borel measurable space under shift, which contains exactly the information in all coordinates from 2 onward.",
+      "dependencies": "The definition uses the shift comap, measure-theoretic conditional expectation, finite summation over the alphabet, and integration with respect to the same law rho.",
+      "hypotheses": "Every law used in the variational formula or transport conclusion is a Borel probability, so each bounded indicator is integrable and its conditional expectation gives a probability in the interval from zero to one almost everywhere.",
+      "nonvacuity": "Dirac laws provide entropy zero, and Example 45 gives a binary law with fair first symbol and deterministic future whose entropy is log 2.",
+      "quantifiers": "For each probability rho the conditional expectations are formed separately for each of the d first-coordinate indicators, using the same entire-future sigma-algebra.",
+      "scope_and_credit": "Definition 1 and equation (1) on p. 2 fix the conditioning, sign and zero convention. Theorem 13 on p. 11 bounds the entropy by log d and identifies it with KS entropy on invariant laws.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "An attaining law is included and has deficit zero. The supremum and the bound are meaningful even for laws with entropy zero or a negative potential integral.",
+      "clause": "non-invariant-pressure",
+      "conclusion": "Since each comparison probability nu contributes a value to the supremum in equation (10), the deficit in the square root is nonnegative.",
+      "definitions": "The set in niPressure consists exactly of the integrals of phi plus niEntropy computed under the same probability rho.",
+      "dependencies": "niPressure uses the whole-future conditional entropy and the real integral. Its conditional real supremum has a nonempty bounded set of inputs on the target domain.",
+      "hypotheses": "The set uses the probability condition as its only constraint on rho. Boundedness follows from compactness and Hölder continuity together with the entropy bound by log d.",
+      "nonvacuity": "Dirac probabilities supply values for the supremum. Theorem 26 gives zero pressure at the normalized binary constant Jacobian, and the equal mixture of Example 45 reaches it by its computed entropy and the constant-potential integral.",
+      "quantifiers": "At each fixed d and phi the real supremum ranges over the objective value for every Borel probability rho on the full shift.",
+      "scope_and_credit": "Equation (10) on p. 7 is the all-Borel-probability supremum of potential integral plus input-law ni-entropy. Theorem 26 on p. 23 gives its value for log J when J is a normalized Hölder Jacobian.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A diagonal coupling gives zero cost when the marginals coincide. Every cost is in the interval from zero to one half, and distinct marginals have positive W1 on the compact metric shift.",
+      "clause": "wasserstein-distance",
+      "conclusion": "wassersteinOne is the infimum of the mean distance under all admissible couplings. This is the 1-Wasserstein distance in the final paragraph of section 8.",
+      "definitions": "couplings enforces exact equality of the marginals via Measure.map Prod.fst and Measure.map Prod.snd. The integrand is the Definition 1 ground metric.",
+      "dependencies": "The definition uses Borel measures on the product, measurable coordinate projections, the first-difference metric, real integration, and a bounded-below cost infimum.",
+      "hypotheses": "The comparison law is a probability by the outer hypothesis, and the target is a probability by IsClassicalEquilibrium. The product coupling then supplies an element of the cost set.",
+      "nonvacuity": "The coupling set is nonempty for arbitrary probability marginals through their product, including discrete or singular comparison measures.",
+      "quantifiers": "For each pair of marginal laws, the infimum ranges over every joint Borel probability with first marginal nu and second marginal mu.",
+      "scope_and_credit": "Lopes and Oliveira invoke W1 on page 36 and define the ground metric on page 2. Issue #30524 records the all-coupling formulation for the fixed classical target.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For the Example 45 law at the binary constant potential, the deficit is zero and W1 to the classical target is strictly positive. The contradiction holds for every finite real c.",
+      "clause": "uniform-bound",
+      "conclusion": "The registered proposition asserts the displayed upper bound with the positive square root of pressure minus entropy minus integral. The upstream declaration has direction ¬ claim.",
+      "definitions": "The bound combines the all-coupling W1 to that fixed mu, the all-law pressure sSup, the full-future entropy and the integral of the same potential under nu.",
+      "dependencies": "The literal target relies on classical uniqueness, equation (1) and equation (10), and the Wasserstein distance. The paper’s Theorem 26 and Example 45 supply the written ingredients for the fixed-target failure.",
+      "hypotheses": "Every Borel probability nu is admissible, including non-invariant laws. The real type makes c finite, and boundedness of the pressure objective ensures that the full deficit under the square root is nonnegative.",
+      "nonvacuity": "The class of comparison laws includes both the classical target itself and the two-atom law in Example 45. Theorem 26 yields zero deficit for the latter under the binary constant potential.",
+      "quantifiers": "The order is every d ≥ 2 and real Hölder phi, then the unique classical equilibrium mu, then one real constant c, and finally every Borel probability nu on the shift.",
+      "scope_and_credit": "Section 8 on p. 36 cites Maxmud [39, Eq. (2)] and asks for the broader extension. Issue #30524 fixes the classical target. Theorem 26 and Example 45 imply failure in that scope, and the pinned TrureTuring result formalizes the fixed refutation.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "b7d11348e6392950a059e3bfbcdb4356135d24406227b7753de185f6b3762ce5",
+  "repository": "lean4human/L4H-20261209-150232-6F54-LopesOliveiraFixedClassicalTargetWasserstein",
+  "reviewer_operation": "site-review-WyPuFaIcOnaMTb4zDhl3PPGHNe59SC2ae-xThkXoD4I",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "All mathematical conditions of the frozen English and Chinese README are represented in the Lean target. The eight clauses cover the positive-index Borel shift, first-disagreement metric, real Hölder class, unique classical KS maximizer, full-future entropy, all-law pressure of equation (10), all-coupling W1, and the ordering of the universal and existential quantifiers for the displayed bound. The original §8 question asks for a similar expression and issue #30524 specifies the fixed classical target. Definition 3 admits the binary normalized Jacobian J = 1/2. Theorem 26 on p. 23 gives the pressure of log J as zero and Example 45 on p. 31 gives entropy log 2 for the equal mixture of the Dirac laws at 1∞ and 21∞. Its constant-potential integral is −log 2. Shift sends both atoms to 1∞, so the mixture is distinct from the invariant classical equilibrium and has positive W1 to it. The right side vanishes for every real c. This implication substantiates the written-result attribution of the fixed formulation. The scope of the broader research question is the wording of the final paragraph on p. 36.",
+  "source_digest": "0ed629f2a91ea89c4744120bcaecf500d124113de78adaf868fc79962c41c05e",
+  "target_id": "proposition"
+}
