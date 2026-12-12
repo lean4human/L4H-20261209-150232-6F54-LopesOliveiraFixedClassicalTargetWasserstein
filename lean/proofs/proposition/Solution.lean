@@ -30,9 +30,12 @@ private theorem lopesOliveiraClassicalEquilibrium_iff {d : ℕ}
     (mu : Measure (LopesOliveiraTransport.Omega d)) :
     LopesOliveiraTransport.IsClassicalEquilibrium phi mu ↔
       D5.S3.Entropy.LopesOliveiraWassersteinRefutation.IsClassicalEquilibrium phi mu := by
+  have hShift :
+      @LopesOliveiraTransport.shift d = @D5.S3.Entropy.LopesOliveiraSource.shift d := by
+    rfl
   simp only [LopesOliveiraTransport.IsClassicalEquilibrium,
     D5.S3.Entropy.LopesOliveiraWassersteinRefutation.IsClassicalEquilibrium,
-    lopesOliveiraKsEntropy_eq]
+    lopesOliveiraKsEntropy_eq, hShift]
 
 theorem wishpool_disproof : ¬ wishpool_target_prop := by
   intro h
